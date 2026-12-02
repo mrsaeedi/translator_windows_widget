@@ -1,0 +1,18 @@
+<Window x:Class="FloatingTranslator.Views.BubbleWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource AppWindow}" Width="64" Height="64" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+    Background="Transparent" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+    Title="Floating Translator" Opacity="{Binding OverlayOpacity}">
+  <Button x:Name="Bubble" Click="Clicked" Background="Transparent" BorderThickness="0" Padding="0"
+          PreviewMouseLeftButtonDown="TrackPress" PreviewMouseMove="TrackDrag" PreviewMouseLeftButtonUp="EndPress"
+          AutomationProperties.Name="{DynamicResource Ui_OpenBubble}" ToolTip="{DynamicResource Ui_DragBubble}">
+    <Button.ContextMenu>
+      <ContextMenu FlowDirection="RightToLeft">
+        <MenuItem Header="{DynamicResource Ui_MiniMode}" Click="OpenMini" AutomationProperties.AutomationId="OpenMiniMode"/>
+        <MenuItem Header="{DynamicResource Ui_CloseApplication}" Click="Exit"/>
+      </ContextMenu>
+    </Button.ContextMenu>
+    <Image Source="/FloatingTranslator;component/Assets/Translator.ico" Width="62" Height="62"/>
+  </Button>
+</Window>

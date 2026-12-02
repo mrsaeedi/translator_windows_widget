@@ -1,0 +1,124 @@
+<Window x:Class="FloatingTranslator.Views.MiniTranslatorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:FloatingTranslator.Views"
+    xmlns:local="clr-namespace:FloatingTranslator"
+    Style="{StaticResource AppWindow}" Width="340" MinWidth="185" SizeToContent="Height"
+    WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+    Background="Transparent" ShowInTaskbar="False" Topmost="{Binding KeepTranslatorOnTop}"
+    Opacity="{Binding OverlayOpacity}" PreviewKeyDown="HandleKey" Deactivated="RememberFocusLoss">
+  <Window.Resources>
+    <Style x:Key="MiniIcon" TargetType="Button" BasedOn="{StaticResource HeaderButton}">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Width" Value="25"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style x:Key="MiniLanguage" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="10"/>
+    </Style>
+    <Style x:Key="MiniResizeGrip" TargetType="Thumb">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Cursor" Value="SizeWE"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="ToolTip" Value="{DynamicResource Ui_ResizeMini}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid>
+  <Border x:Name="MiniSurface" Background="{DynamicResource Shell}" BorderBrush="{DynamicResource Line}"
+          BorderThickness="1" CornerRadius="11" Padding="10" MouseLeftButtonDown="DragSurface">
+    <Border.ContextMenu>
+      <ContextMenu FlowDirection="{DynamicResource UiDirection}">
+        <MenuItem Header="{DynamicResource Ui_ExitMini}" Click="ExitMini" AutomationProperties.AutomationId="ExitMiniMode"/>
+        <MenuItem Header="{DynamicResource Ui_OpenFull}" Click="OpenFull" AutomationProperties.AutomationId="OpenFullFromMini"/>
+      </ContextMenu>
+    </Border.ContextMenu>
+    <Grid FlowDirection="LeftToRight">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="24"/><RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Grid Margin="0,0,4,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBox x:Name="MiniInput" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                 FontSize="{Binding TextSize}" BorderThickness="0" Background="Transparent" Padding="0,2"
+                 TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MinHeight="24"
+                 MaxHeight="110" IsReadOnly="{Binding MicrophoneSession}" PreviewMouseLeftButtonDown="SelectOnRefocus"
+                 GotKeyboardFocus="SelectOnKeyboardFocus" ContextMenu="{Binding ContextMenu, ElementName=MiniSurface}"
+                 AutomationProperties.Name="{DynamicResource Ui_SourceText}">
+          <TextBox.FlowDirection>
+            <MultiBinding Converter="{StaticResource TextDirection}"><Binding Path="Input"/><Binding Path="Source"/></MultiBinding>
+          </TextBox.FlowDirection>
+        </TextBox>
+        <Button Grid.Column="1" x:Name="MiniClear" Content="&#xE711;" Click="ClearInput" VerticalAlignment="Top"
+                ToolTip="{DynamicResource Ui_ClearInput}" AutomationProperties.Name="{DynamicResource Ui_ClearInput}">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource MiniIcon}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Input}" Value="">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding MicrophoneSession}" Value="True">
+                  <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+      </Grid>
+      <TextBlock Grid.Column="1" x:Name="MiniSourceCode" Style="{StaticResource MiniLanguage}"
+                 Text="{Binding Source.ShortCode}">
+        <TextBlock.ToolTip>
+          <MultiBinding Converter="{StaticResource LanguageLabelConverter}">
+            <Binding Path="Source"/>
+            <Binding Source="{x:Static local:UiText.Current}" Path="Language"/>
+          </MultiBinding>
+        </TextBlock.ToolTip>
+      </TextBlock>
+      <Border Grid.Row="1" x:Name="MiniDivider" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragSurface">
+        <Border Height="1" Background="{DynamicResource Line}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Border>
+      <Button Grid.Row="1" Grid.Column="1" x:Name="MiniSwap" Style="{StaticResource MiniIcon}"
+              Command="{Binding SwapCommand}" ToolTip="{DynamicResource Ui_SwapLanguages}" AutomationProperties.Name="{DynamicResource Ui_SwapLanguages}">
+        <TextBlock Text="&#xE8AB;" RenderTransformOrigin=".5,.5">
+          <TextBlock.RenderTransform><RotateTransform Angle="90"/></TextBlock.RenderTransform>
+        </TextBlock>
+      </Button>
+      <Grid Grid.Row="2" Margin="0,0,4,0">
+        <ScrollViewer MaxHeight="140" MinHeight="22" VerticalScrollBarVisibility="Auto" ToolTip="{Binding Status}">
+          <TextBlock x:Name="MiniOutput" Text="{Binding Output}" FontSize="{Binding TextSize}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Ink}" AutomationProperties.Name="{DynamicResource Ui_Translation}">
+            <TextBlock.FlowDirection>
+              <MultiBinding Converter="{StaticResource TextDirection}"><Binding Path="Output"/><Binding Path="Target"/></MultiBinding>
+            </TextBlock.FlowDirection>
+          </TextBlock>
+        </ScrollViewer>
+        <views:TranslationProgress x:Name="MiniTranslationDots"/>
+      </Grid>
+      <TextBlock Grid.Row="2" Grid.Column="1" x:Name="MiniTargetCode" Style="{StaticResource MiniLanguage}"
+                 Text="{Binding Target.ShortCode}">
+        <TextBlock.ToolTip>
+          <MultiBinding Converter="{StaticResource LanguageLabelConverter}">
+            <Binding Path="Target"/>
+            <Binding Source="{x:Static local:UiText.Current}" Path="Language"/>
+          </MultiBinding>
+        </TextBlock.ToolTip>
+      </TextBlock>
+    </Grid>
+  </Border>
+    <Thumb x:Name="ResizeLeft" Style="{StaticResource MiniResizeGrip}" HorizontalAlignment="Left"
+           ContextMenu="{Binding ContextMenu, ElementName=MiniSurface}" DragStarted="BeginResize" DragDelta="ResizeWidth"/>
+    <Thumb x:Name="ResizeRight" Style="{StaticResource MiniResizeGrip}" HorizontalAlignment="Right"
+           ContextMenu="{Binding ContextMenu, ElementName=MiniSurface}" DragStarted="BeginResize" DragDelta="ResizeWidth"/>
+  </Grid>
+</Window>

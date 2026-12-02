@@ -1,0 +1,223 @@
+<Window x:Class="FloatingTranslator.Views.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource AppWindow}" Title="{DynamicResource Ui_SettingsTitle}" Width="514" Height="578"
+    WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FlowDirection="{DynamicResource UiDirection}"
+    Background="Transparent">
+  <Window.Resources>
+    <Style x:Key="SettingsTab" TargetType="Button" BasedOn="{StaticResource HeaderButton}">
+      <Setter Property="MinHeight" Value="37"/>
+      <Setter Property="Padding" Value="8,4"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Hover}"/>
+          <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="SettingsNavigationButton" TargetType="Button" BasedOn="{StaticResource SettingsTab}">
+      <Style.Triggers>
+        <Trigger Property="Tag" Value="Selected">
+          <Setter Property="Background" Value="{DynamicResource Accent}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+          <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="SettingsRow" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="MinHeight" Value="42"/>
+      <Setter Property="Padding" Value="11,7"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="SettingsCheck" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="SettingsFooterButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="Padding" Value="12,5"/>
+    </Style>
+  </Window.Resources>
+  <Border Background="{DynamicResource Shell}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16">
+  <Grid Margin="18,13,18,14">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <StackPanel>
+      <DockPanel Background="Transparent" Margin="0,0,0,12" MouseLeftButtonDown="DragHeader">
+        <Button x:Name="CloseSettingsButton" DockPanel.Dock="Right" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets"
+                FontSize="14" Width="35" Style="{StaticResource SettingsTab}"
+                Click="CloseSettings" ToolTip="{DynamicResource Ui_CloseSettings}" AutomationProperties.Name="{DynamicResource Ui_CloseSettings}"/>
+        <TextBlock Text="{DynamicResource Ui_Settings}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+              CornerRadius="10" Padding="4" Margin="0,0,0,15">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Button x:Name="TranslationTab" Content="{DynamicResource Ui_Translation}" Click="ShowTranslation" Style="{StaticResource SettingsNavigationButton}"/>
+          <Button x:Name="SpeechTab" Grid.Column="1" Content="{DynamicResource Ui_SpeechTab}" Click="ShowSpeech" Style="{StaticResource SettingsNavigationButton}" Margin="3,0"/>
+          <Button x:Name="GeneralTab" Grid.Column="2" Content="{DynamicResource Ui_General}" Click="ShowGeneral" Style="{StaticResource SettingsNavigationButton}"/>
+        </Grid>
+      </Border>
+    </StackPanel>
+    <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="0,0,0,4">
+        <StackPanel x:Name="TranslationPanel">
+          <StackPanel x:Name="TranslationCards" AutomationProperties.Name="{DynamicResource Ui_TranslationServices}"/>
+          <Button x:Name="AddTranslationProfile" Content="{DynamicResource Ui_AddProfile}" Style="{StaticResource SettingsFooterButton}"
+                  Click="AddTranslation" HorizontalAlignment="Left"/>
+        </StackPanel>
+        <StackPanel x:Name="ServicesPanel" Visibility="Collapsed">
+          <Border CornerRadius="10" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="12">
+            <StackPanel>
+              <TextBlock x:Name="ServiceLabel" Text="{DynamicResource Ui_SpeechService}" Margin="0,0,0,4" FontWeight="SemiBold"/>
+              <ComboBox x:Name="Profile" SelectionChanged="ProfileChanged"
+                        AutomationProperties.LabeledBy="{Binding ElementName=ServiceLabel}"/>
+              <StackPanel x:Name="EndpointField">
+                <TextBlock Text="{DynamicResource Ui_BaseUrl}" Margin="0,10,0,3"/>
+                <TextBox x:Name="BaseUrl" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Ui_Endpoint}"/>
+              </StackPanel>
+              <StackPanel x:Name="ModelField">
+                <TextBlock Text="{DynamicResource Ui_ModelName}" Margin="0,10,0,3"/>
+                <TextBox x:Name="Model" FlowDirection="LeftToRight" AutomationProperties.Name="{DynamicResource Ui_Model}"/>
+              </StackPanel>
+              <StackPanel x:Name="KeyField">
+                <TextBlock x:Name="ApiKeyLabel" Margin="0,10,0,3"/>
+                <PasswordBox x:Name="ApiKey" PasswordChar="*" FlowDirection="LeftToRight"
+                             AutomationProperties.LabeledBy="{Binding ElementName=ApiKeyLabel}"/>
+              </StackPanel>
+              <StackPanel x:Name="LocalSetup" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock Text="{DynamicResource Ui_LocalModel}" Margin="0,0,0,4"/>
+                <ComboBox x:Name="LocalModel" SelectionChanged="LocalModelChanged" AutomationProperties.Name="{DynamicResource Ui_LocalModel}">
+                  <ComboBoxItem Content="{DynamicResource Ui_Tiny}"/>
+                  <ComboBoxItem Content="{DynamicResource Ui_Small}"/>
+                </ComboBox>
+                <TextBlock x:Name="LocalState" Style="{StaticResource MutedText}" Margin="0,4,0,7" TextWrapping="Wrap"/>
+                <Button x:Name="DownloadLocalModels" Content="{DynamicResource Ui_DownloadTiny}" Style="{StaticResource SettingsFooterButton}"
+                        HorizontalAlignment="Left" Click="InstallLocalModels"/>
+              </StackPanel>
+              <TextBlock x:Name="GroqSetup" Style="{StaticResource MutedText}" Margin="0,9,0,0" Visibility="Collapsed">
+                <Hyperlink Foreground="{DynamicResource Accent}" Click="OpenGroqKeys"><Run Text="{DynamicResource Ui_GroqKeys}"/></Hyperlink>
+                <LineBreak/><Run Text="{DynamicResource Ui_GroqAccuracy}"/>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{DynamicResource Ui_SpeechDescription}"
+                     TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,10,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="GeneralPanel" Visibility="Collapsed">
+          <Border Style="{StaticResource SettingsRow}">
+            <DockPanel>
+              <ComboBox x:Name="InterfaceLanguage" DockPanel.Dock="Right" Width="145"
+                        SelectedValuePath="Tag" AutomationProperties.Name="{DynamicResource Ui_DialogLanguage}">
+                <ComboBoxItem Tag="fa" Content="فارسی" Language="fa-IR"/>
+                <ComboBoxItem Tag="en" Content="English" Language="en-US"/>
+              </ComboBox>
+              <TextBlock Text="{DynamicResource Ui_DialogLanguage}" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}">
+            <CheckBox x:Name="AutoDetectSource" Content="{DynamicResource Ui_AutoSource}" Style="{StaticResource SettingsCheck}"/>
+          </Border>
+          <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,5,0">
+              <TextBlock Text="{DynamicResource Ui_DefaultSource}" Margin="0,0,0,4"/>
+              <ComboBox x:Name="DefaultSource" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageItem}" TextSearch.TextPath="Name" SelectedValuePath="Code"
+                        AutomationProperties.Name="{DynamicResource Ui_DefaultSource}">
+                <ComboBox.Style>
+                  <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsChecked, ElementName=AutoDetectSource}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </ComboBox.Style>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+              <TextBlock Text="{DynamicResource Ui_DefaultTarget}" Margin="0,0,0,4"/>
+              <ComboBox x:Name="DefaultTarget" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageItem}" TextSearch.TextPath="Name" SelectedValuePath="Code"
+                        AutomationProperties.Name="{DynamicResource Ui_DefaultTarget}"/>
+            </StackPanel>
+          </Grid>
+          <Border Style="{StaticResource SettingsRow}">
+            <CheckBox x:Name="DarkTheme" Content="{DynamicResource Ui_DarkTheme}" Style="{StaticResource SettingsCheck}"/>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}">
+            <CheckBox x:Name="TranslatorOnTop" Content="{DynamicResource Ui_KeepOnTop}"
+                      Style="{StaticResource SettingsCheck}"/>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}">
+            <CheckBox x:Name="AutoStart" Content="{DynamicResource Ui_AutoStart}" Style="{StaticResource SettingsCheck}"/>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}">
+            <DockPanel>
+              <ComboBox x:Name="SpeechSpeed" DockPanel.Dock="Right" Width="145" AutomationProperties.Name="{DynamicResource Ui_SpeechSpeed}">
+                <ComboBoxItem Content="{DynamicResource Ui_Normal}"/>
+                <ComboBoxItem Content="{DynamicResource Ui_Slow}"/>
+                <ComboBoxItem Content="{DynamicResource Ui_Slower}"/>
+              </ComboBox>
+              <TextBlock Text="{DynamicResource Ui_SpeechSpeed}" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource Ui_TextSize}" Width="112"/>
+            <Slider x:Name="TextSize" Width="205" Minimum="13" Maximum="26" TickFrequency="1" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="{DynamicResource Ui_TextSize}"/>
+            <TextBlock Text="{Binding Value, ElementName=TextSize}" Margin="9,0,0,0"/>
+          </StackPanel>
+          </Border>
+          <Border Style="{StaticResource SettingsRow}" Margin="0,0,0,14">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource Ui_Opacity}" Width="112"/>
+            <Slider x:Name="OverlayOpacity" Width="205" Minimum="65" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="{DynamicResource Ui_Opacity}"/>
+            <TextBlock Text="{Binding Value, ElementName=OverlayOpacity, StringFormat={}{0:0}%}" Margin="9,0,0,0"/>
+          </StackPanel>
+          </Border>
+          <Border CornerRadius="10" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="12">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="30"/><RowDefinition Height="35"/><RowDefinition Height="35"/>
+                <RowDefinition Height="35"/><RowDefinition Height="35"/>
+              </Grid.RowDefinitions>
+              <TextBlock Grid.ColumnSpan="2" Text="{DynamicResource Ui_Hotkeys}" FontWeight="SemiBold"/>
+              <TextBlock Grid.Row="1" Text="{DynamicResource Ui_ToggleTranslator}" VerticalAlignment="Center"/>
+              <TextBox Grid.Row="1" Grid.Column="1" x:Name="OpenShortcut" FlowDirection="LeftToRight" Margin="0,1" AutomationProperties.Name="{DynamicResource Ui_ToggleTranslator}"/>
+              <TextBlock Grid.Row="2" Text="{DynamicResource Ui_TranslateSelection}" VerticalAlignment="Center"/>
+              <TextBox Grid.Row="2" Grid.Column="1" x:Name="SelectionShortcut" FlowDirection="LeftToRight" Margin="0,1" AutomationProperties.Name="{DynamicResource Ui_TranslateSelection}"/>
+              <TextBlock Grid.Row="3" Text="{DynamicResource Ui_TranslateClipboard}" VerticalAlignment="Center"/>
+              <TextBox Grid.Row="3" Grid.Column="1" x:Name="ClipboardShortcut" FlowDirection="LeftToRight" Margin="0,1" AutomationProperties.Name="{DynamicResource Ui_TranslateClipboard}"/>
+              <TextBlock Grid.Row="4" Text="{DynamicResource Ui_ToggleSubtitles}" VerticalAlignment="Center"/>
+              <TextBox Grid.Row="4" Grid.Column="1" x:Name="LiveShortcut" FlowDirection="LeftToRight" Margin="0,1" AutomationProperties.Name="{DynamicResource Ui_ToggleSubtitles}"/>
+            </Grid>
+          </Border>
+          <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0">
+            <Run Text="{DynamicResource Ui_DisableShortcut}"/>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,11,0,0" Margin="0,8,0,0">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="SaveButton" DockPanel.Dock="Left" Content="{DynamicResource Ui_Save}" Style="{StaticResource PrimaryButton}"
+                MinWidth="94" MinHeight="38" Click="Save" IsDefault="True"/>
+        <Button DockPanel.Dock="Left" Content="{DynamicResource Ui_Cancel}" Style="{StaticResource SettingsFooterButton}"
+                MinWidth="76" Margin="8,0,0,0" IsCancel="True"/>
+        <TextBlock x:Name="Error" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource MutedText}" Margin="10,0,0,0"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

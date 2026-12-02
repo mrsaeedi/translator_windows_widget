@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/FloatingTranslator/FloatingTranslator.csproj" />
+  <Project Path="tests/FloatingTranslator.Tests/FloatingTranslator.Tests.csproj" />
+</Solution>
